@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 
+const WEB3FORMS_URL = "https://api.web3forms.com/submit";
+
 const initialFormData = {
   name: "",
   email: "",
@@ -8,8 +10,7 @@ const initialFormData = {
   message: "",
 };
 
-const apiUrl =
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_CONTACT_API_URL) || "/api/contact";
+const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
 
 const ContactForm = () => {
   const MotionForm = motion.form;
@@ -54,27 +55,38 @@ const ContactForm = () => {
       return;
     }
 
+    if (!accessKey || !String(accessKey).trim()) {
+      setServerError(
+        "Contact form is not configured. Add VITE_WEB3FORMS_ACCESS_KEY to your environment (see .env.example).",
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const response = await fetch(apiUrl, {
+      const response = await fetch(WEB3FORMS_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({
+          access_key: accessKey.trim(),
+          subject: `Gangstech contact: ${formData.name.trim()}`,
+          from_name: formData.name.trim(),
           name: formData.name.trim(),
           email: formData.email.trim(),
-          company: formData.company.trim(),
+          company: formData.company.trim() || "—",
           message: formData.message.trim(),
         }),
       });
 
       const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
-        if (data.errors && typeof data.errors === "object") {
-          setErrors(data.errors);
-        } else {
-          setServerError(data.error || "Could not send your message. Please try again.");
-        }
+      if (!response.ok || data.success === false) {
+        setServerError(
+          typeof data.message === "string" ? data.message : "Could not send your message. Please try again.",
+        );
         return;
       }
 
@@ -82,9 +94,7 @@ const ContactForm = () => {
       setFormData(initialFormData);
       setErrors({});
     } catch {
-      setServerError(
-        "Could not reach the server. If you are running locally, use `vercel dev` so /api/contact is available, or deploy to Vercel.",
-      );
+      setServerError("Network error. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
