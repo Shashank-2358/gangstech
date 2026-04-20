@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  background-color: #0a0f1f;
+}
+
+@layer base {
+  * {
+    @apply border-slate-800/60;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-700 antialiased transition-colors duration-500 dark:bg-slate-950 dark:text-slate-300;
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-spacing {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+
+  .glass-panel {
+    @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md dark:bg-slate-900/40;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-blue-400 via-cyan-300 to-purple-400 bg-clip-text text-transparent;
+  }
+}
